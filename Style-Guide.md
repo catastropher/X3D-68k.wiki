@@ -43,3 +43,15 @@ If a function does something with a source and destination value, they should be
 If a function is a "method" for a structure, the object it's operating on should be the first parameter:
 * `void x3d_rendercontext_init(X3D_RenderContext* context, int16 w, int16 h)`
 
+When using `src` and `dest`, `dest` should come first:
+* `void x3d_copy_cube(X3D_Cube* dest, X3D_Cube* src)`
+
+If passing in an array and the size is needed, pass it right after the pointer:
+* `void x3d_frustum_adjust_planes(Plane* planes, int16 total_p)`
+
+#####Pointer vs. Passing by Value
+
+Avoid passing structures by value to a function and returning structures (unless they're very small!) because it involves a copy.
+
+[Under construction]
+
