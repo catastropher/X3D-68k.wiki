@@ -1,3 +1,5 @@
+**Note**: this style guide is out of date and needs to be updated.
+
 ###Trivial Types
 
 If a type is just a typedef of a built-in type, it should begin with a lowercase letter, but no prefix:
