@@ -1,5 +1,3 @@
-##Project Structure
-
 This page is intended to explain the general directory structure of the project and the file naming conventions. Note that is page may change often (though we'll do our best to keep it up to date!)
 
 ###General Directory Structure
