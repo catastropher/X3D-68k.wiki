@@ -1,123 +1,62 @@
-This page is intended to explain the general directory structure of the project and the file naming conventions. Note that is page may change often (though we'll do our best to keep it up to date!)
+X3D has seen several rewrites and changes in project structure. This file will be kept up to date with the current structure and file naming conventions.
 
-###General Directory Structure
-
-Here is a brief overview of the project directory structure (sorry, don't get overwhelmed!):
+###Directory Structure
 
 * docs
-  * doxygen config file to generate documentation for the engine
-* src (source files)
-  * X3D.h (global engine include file - includes everything from `core`, `platform`, and `util`)
-  * core
-    * C (C source files)
-    * headers (internal C header files for `core`)
-    * CMakeLists.txt
-  * util
-    * C (C source files)
-    * headers (internal C header files for `util`)
-    * CMakeLists.txt
-  * platform
-    * 68k
-      * asm (assembly files)
-      * C
-      * cmake
-        * platform.cmake (platform-dependent CMake configuration for 68k)
-      * headers (internal C header files for `platform`)
-      * CMakeLists.txt
-    * PC
-      * ...
-    * Any other supported platform platform...
-  * headers (public header files)
-    * common (common header files shared between the projects)
-      * X3D_int.h
-      * X3D_fix.h
-      * ...
-    * core (interface header files for `core`)
-      * X3D_core.h (global include for `core)
-      * ...
-    * platform (interface header files for 'platform`)
-      * X3D_platform.h (global include for 'platform')
-      * ...
-    * util (interface header files for `util`)
-      * X3D_util.h (global include for `util`)
-      * ...
-    * TODO: interface bindings
+  * Doxygen configuration file for generating documentation from the source code
+* src
+  * C
+    * Platform-independent source files
+    * platform
+      * Platform-dependent source files
+  * headers
+    * C header files
+* test
+  * pc
+    * test-pc
+      * Manual tests (tests that require human interaction)
+  * unit
+    * Unit tests (automated tests)
+* tools
+  * (not currently used)
+* Makefile
 
-###Library Structure
-
-X3D is composed of three libraries: `core`, `platform`, and `util`. Each library has a number of components: a CMakeLists.txt file, source files, internal header files, interface header files, and interface binding header files.
-
-####CMakeLists.txt
-
-This is the CMake project file that includes instructions on how to generate a Makefile to build the project (see <https://cmake.org/>). Note that the project CMakeLists.txt's are written to be platform-independent. Any platform-dependent build information, such as toolchain information (name of the compiler, linker, etc.), is kept in a separate platform.cmake file that is automatically included based on the build target platform. TODO: provide link to building page.
-
-####Source Files
-
-Source files are written in C and can be found in the `C` directory of each project.
-
-**Naming convention**: `[name].c` e.g. `test.c`
-
-####Internal Header Files
-
-Internal header files are header files that are only used internally in a project i.e. they should not be usable by anything outside the project. They can be found in the `headers` directory inside each project.
-
-**Naming convention**: `X3D_[project name]_internal_[name].h` e.g. `X3D_core_internal_memory.h`
-
-####Interface Headers Files
-
-Interface headers files are used to define an interface for a project, which consists of any public types and a list of functions that must be implemented. As an example, the `platform` library requires a separate platform-dependent implementation for each platform. Each implementation of the library is required to implement e.g. `x3dplatform_init()`, but the actual implementation for each platform will be very different. By providing a common interface, `core` only has to call `x3dplatform_init()` without having to worry about the specific implementation for each platform.
-
-**Naming convention**: `X3D_[project name]_[name].h` e.g. `X3D_platform_init.h`
-
-####Interface Binding Header Files
-
-The interface binding header files provide functionality to bind an interface function to an implementation function. `core` is setup somewhat differently than `util` and `platform`. Because of size constraints, the 68k calculators implement `core` as a DLL (albeit one without symbols). Since the 68k calc DLL's lack a symbol table, we have to direct `core` function calls into a global table of function pointers. Other platforms, on the other hand, implement `core` as a regular static library and need only call the implementation of the interface function. Take, for example, the function `x3d_core_init()`, which initializes the engine core. The interface declaration may look like this:
-
+###File Header
+Every file in the project **must** begin with this GNU GPL header (comments adapted to whatever language the file is written in):
 ```C
-X3D_INTERFACE _Bool x3d_core_init();
+// This file is part of X3D.
+//
+// X3D is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// X3D is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with X3D. If not, see <http://www.gnu.org/licenses/>.
 ```
 
-In the `core` library, we provide the implementation for this as:
+###Master Makefile
+The master Makefile is in the top level directory. It has useful commands, such as building the project, running the test suite, and generating the documentation.
 
+###Platform-Dependent Code
+Any C code that is platform-dependent should go in `src/C/platform`. Files in this directory following the naming convention of `platform_[name in lower case].c` e.g. `platform_assert.c`. There are certain functions that all X3D ports are required to implement; such interface functions are given the tag `X3D_PLATFORM` to indicate they are implemented in a platform-specific manor. As an example, all ports are required to implement these functions for the screen:
 ```C
-X3D_IMPLEMENTATION _Bool x3dcore_init() {
-  // Initialize the engine core
-  return X3D_TRUE;
-}
+X3D_PLATFORM void x3d_screen_clear(X3D_Color color);
+X3D_PLATFORM void x3d_screen_draw_pix(int16 x, int16 y, X3D_Color color);
+X3D_PLATFORM void x3d_screen_flip();
 ```
 
-However, we must bind the interface function to the implementation function. For e.g. PC, do this using the following static inline function:
+###Engine Core (Platform-Independent Code)
+Any code that is part of the engine core should be written to be platform-independent. These files go in the `src/C/` folder, but **not** in the `src/C/platform` folder. Source files follow the naming convention of `[name in lower case].c`.
 
+###Header Files
+C header files go in `src/headers`. All header files should be included by the master include file, `X3D.h`. To prevent duplicate inclusions, header files should have this line under the GPL header:
 ```C
-X3D_INTERFACE static inline _Bool x3d_core_init() {
-  // Call the core implementation
-  return x3dcore_init();
-}
+#pragma once
 ```
-
-For the 68k calcs, however, we use this static inline function:
-
-```C
-X3D_INTERFACE static inline _Bool x3d_core_init() {
-  // Call the core implementation via the function pointer table
-  return x3d_engine_state->function_table[5]();
-}
-```
-
-Thus, each platform must provide the bindings from the interface function to the implementation function. Note that this can be used to redirect the implementation of an interface function to any other implementation function that the platform desires (though this should be used with caution!)
-
-**Naming convention:** [TODO: insert naming convention]
-
-###Libraries
-
-####Core
-
-This is the core of the engine. It is written to be completely platform-independent.
-
-####Platform
-
-This is where all platform-dependent code goes (e.g. initializing the screen, drawing lines, etc). If it is specific to one platform, chances are it should go here.
-
-####Util
-
-This is the engine utility library. Right now, its main goal is in loading `core` (the 68k calculators need a DLL loader). This library may eventually be merged with `platform`.
+Header files follow the following naming convention: `X3D_[name in lower case].h` e.g. `X3D_freelist.h`. If a header file has a corresponding C file, the two should share the same name. Note that header files should include any other header files that they depend on, as files can be included individually.
