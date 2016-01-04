@@ -38,6 +38,46 @@ _Bool x3d_level_load(const char* file_name, uint16 size) {
 }
 ```
 
+###Documentation
+All functions, macros, types (including structs and typedefs), global variables, etc. should be documented using Doxygen comments. For a function, this means documenting what it does, what each parameter is, what it returns, and any notes for it. In addition, code with a function should be commented to help the reader understand what's going on. For example:
+
+```C
+///////////////////////////////////////////////////////////////////////////////
+/// Attempts to load a level.
+///
+/// @param file_name - name of the file to load
+/// @param size      - size of the file in bytes
+///
+/// @return Whether the level was loaded successfully.
+/// @note This function does absolutely nothing useful.
+///////////////////////////////////////////////////////////////////////////////
+_Bool x3d_level_load(const char* file_name, uint16 size) {
+  FILE* file;
+  
+  printf("Opening file %s\n", file_name);
+  file = fopen(file_name, "rb");
+
+  if(!file) {
+    x3d_log(X3D_ERR, "Failed to open file!");
+    return X3D_FALSE;
+  }
+
+  // Print out whether every byte in the file is one or not
+  // (Because we have nothing better to do)
+  uint16 i;
+  for(i = 0; i < size; ++i) {
+    int16 c = fgetc(file);
+
+    if(c == 1)
+      printf("C is 1\n");
+    else
+      printf("C is not 1\n");
+  }
+
+  return X3D_TRUE;
+}
+```
+
 ###Creating a New File
 When creating a new file:
 * Add the GPL header to the top and follow the file naming conventions outlined in [[Project Structure]]
