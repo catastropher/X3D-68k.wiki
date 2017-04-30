@@ -1,6 +1,6 @@
 X3D has seen several rewrites and changes in project structure. This file will be kept up to date with the current structure and file naming conventions.
 
-###Directory Structure
+### Directory Structure
 
 * docs
   * Doxygen configuration file for generating documentation from the source code
@@ -21,7 +21,7 @@ X3D has seen several rewrites and changes in project structure. This file will b
   * (not currently used)
 * Makefile
 
-###File Header
+### File Header
 Every file in the project **must** begin with this GNU GPL header (comments adapted to whatever language the file is written in):
 ```C
 // This file is part of X3D.
@@ -40,10 +40,10 @@ Every file in the project **must** begin with this GNU GPL header (comments adap
 // along with X3D. If not, see <http://www.gnu.org/licenses/>.
 ```
 
-###Master Makefile
+### Master Makefile
 The master Makefile is in the top level directory. It has useful commands, such as building the project, running the test suite, and generating the documentation.
 
-###Platform-Dependent Code
+### Platform-Dependent Code
 Any C code that is platform-dependent should go in `src/C/platform`. Files in this directory following the naming convention of `platform_[name in lower case].c` e.g. `platform_assert.c`. There are certain functions that all X3D ports are required to implement; such interface functions are given the tag `X3D_PLATFORM` to indicate they are implemented in a platform-specific manor. As an example, all ports are required to implement these functions for the screen:
 ```C
 X3D_PLATFORM void x3d_screen_clear(X3D_Color color);
@@ -54,7 +54,7 @@ X3D_PLATFORM void x3d_screen_flip();
 ###Engine Core (Platform-Independent Code)
 Any code that is part of the engine core should be written to be platform-independent. These files go in the `src/C/` folder, but **not** in the `src/C/platform` folder. Source files follow the naming convention of `[name in lower case].c`.
 
-###Header Files
+### Header Files
 C header files go in `src/headers`. All header files should be included by the master include file, `X3D.h`. To prevent duplicate inclusions, header files should have this line under the GPL header:
 ```C
 #pragma once
