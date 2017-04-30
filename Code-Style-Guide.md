@@ -1,44 +1,42 @@
 The goal of X3D is to create a high-quality 3D game engine for graphing calculators with a solid, maintainable, and extendible code base. To that end, we need to follow a consistent coding style. Now, let's write some awesome code!
 
-###Basic Code Style
-* Use spaces **not** tabs to indent (tab size of 2 spaces)
+### Basic Code Style
+* Use spaces **not** tabs to indent (tab size of 4 spaces)
 * There should be a space after curly brace, but no space after keywords nor function calls
 * Curly braces begin on the same line as whatever started the block
-* If at all possible, lines shouldn't be more than 80 characters and should be broken up at an operator
 * Return type of functions should be on the same line as the name and parameter list
 * Operators should have spaces between them
 * Newlines should be used to keep code readable, and similar lines should be grouped together
-* Use `int8`, `uint8`, `int16`, `uint16`, etc. instead of `int`, `short`, and `long` to keep code platform-independent
 
 Example code:
 
 ```C
 _Bool x3d_level_load(const char* file_name, uint16 size) {
-  FILE* file;
+    FILE* file;
   
-  printf("Opening file %s\n", file_name);
-  file = fopen(file_name, "rb");
+    printf("Opening file %s\n", file_name);
+    file = fopen(file_name, "rb");
 
-  if(!file) {
-    x3d_log(X3D_ERR, "Failed to open file!");
-    return X3D_FALSE;
-  }
+    if(!file) {
+        x3d_log(X3D_ERR, "Failed to open file!");
+        return X3D_FALSE;
+    }
 
-  uint16 i;
-  for(i = 0; i < size; ++i) {
-    int16 c = fgetc(file);
+    uint16 i;
+    for(i = 0; i < size; ++i) {
+        int16 c = fgetc(file);
 
-    if(c == 1)
-      printf("C is 1\n");
-    else
-      printf("C is not 1\n");
-  }
+        if(c == 1)
+            printf("C is 1\n");
+        else
+            printf("C is not 1\n");
+    }
 
-  return X3D_TRUE;
+    return X3D_TRUE;
 }
 ```
 
-###Documentation
+### Documentation
 All functions, macros, types (including structs and typedefs), global variables, etc. should be documented using Doxygen comments. For a function, this means documenting what it does, what each parameter is, what it returns, and any notes for it. In addition, code with a function should be commented to help the reader understand what's going on. For example:
 
 ```C
@@ -78,7 +76,7 @@ _Bool x3d_level_load(const char* file_name, uint16 size) {
 }
 ```
 
-###Creating a New File
+### Creating a New File
 When creating a new file:
 * Add the GPL header to the top and follow the file naming conventions outlined in [[Project Structure]]
 * If it's a C source file:
@@ -90,16 +88,16 @@ When creating a new file:
   * Don't forget the `#pragma once` directive under the GPL
   * Add an `#include` to X3D.h
 
-###Naming Conventions
+### Naming Conventions
 It is crucial to adhere to consistent naming conventions. To do so, here is a brief outline of naming things.
 
-###Trivial Types
+### Trivial Types
 
 If a type is just a typedef of a built-in type, it should begin with a lowercase letter, but no prefix:
 * `int16`
 * `fp8x8`
 
-###Structures
+### Structures
 
 Structures should begin with the prefix "`X3D_`", followed by the name in Pascal Case:
 * `X3D_Cube`
@@ -129,9 +127,9 @@ If most code uses one of the instantiations, it can provide a shortened version 
 typedef X3D_Vex3D_int16 X3D_Vex3D;  // X3D_Vex3D now refers to a 3D vector with int16 components
 ```
 
-###Functions
+### Functions
 
-#####Naming
+##### Naming
 
 Functions should begin with "x3d_" and be in all lowercase:
 ```C
@@ -144,7 +142,7 @@ X3D_Vex3D x3d_vex3d_add(X3D_Vex3D* a, X3D_Vex3D* b);
 X3D_Vex3D x3d_vex3d_sub(X3D_Vex3D* a, X3D_Vex3D* b);
 X3D_Vex3D x3d_vex3d_scale(X3D_Vex3D* v, int16 scale);
 ```
-#####Parameter Naming
+##### Parameter Naming
 
 If a function does arithmetic on two values, the parameters should be named `a` and `b`:
 ```C
@@ -156,7 +154,7 @@ If a function does something with a source and destination value, they should be
 void x3d_copy_cube(X3D_Cube* dest, X3D_Cube* src);
 ```
 
-#####Parameter Ordering
+##### Parameter Ordering
 
 If a function is a "method" for a structure, the object it's operating on should be the first parameter:
 ```C
@@ -173,7 +171,7 @@ If passing in an array and the size is needed, pass it right after the pointer:
 void x3d_frustum_adjust_planes(Plane* planes, int16 total_p);
 ```
 
-#####Pointer vs. Passing by Value
+##### Pointer vs. Passing by Value
 
 Avoid passing structures by value to a function and returning structures (unless they're very small!) because it involves a copy. Instead, have your functions take a pointer to a struct.
 
